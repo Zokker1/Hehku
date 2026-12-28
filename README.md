@@ -2,6 +2,8 @@
 
 Rauhallinen selainpeli: kerää levottomat valonsäikeet pitämällä hengityspainiketta pohjassa ja vapauta ne kukiksi. Ei aikapainetta, ei epäonnistumista, ei väärää tapaa pelata.
 
+![HEHKUn aloitusnäyttö](docs/kuvat/aloitus.jpg)
+
 ## ✨ Ominaisuudet
 
 - **6 etenevää puutarhaa** — Aamukasteesta Sisäiseen aurinkoon, jokaisella oma maisema, kukkalaji ja mekaniikka
@@ -16,6 +18,13 @@ Rauhallinen selainpeli: kerää levottomat valonsäikeet pitämällä hengityspa
 - **Kaikki proseduraalista** — maisemat, kukat, valosäikeet ja Web Audio -äänimaisema generoidaan koodissa, ei ulkoisia assetteja
 - **Saavutettavuusominaisuudet** — näppäimistöohjaus, ARIA-tiedotteet, dialogien sisälle rajattu fokus ja rauhallisemman liikkeen asetus, joka pysäyttää koristeanimaatiot ja poistaa hiukkas- ja rengastehosteet. Pelin liikkuminen säilyy käytössä. Kattavaa saavutettavuusauditointia ei ole tehty.
 - **Paikallinen tallennus** — avatut ja omat puutarhat, kieli, äänet ja liikeasetukset vain `localStorage`:ssa; tallennuksen ollessa estetty peli toimii ja asetukset säilyvät nykyisen istunnon ajan
+
+## 🌸 Puutarhat
+
+| ![Aamukaste](docs/kuvat/aamukaste.jpg)<br>**Aamukaste** | ![Syvä vesi](docs/kuvat/syva-vesi.jpg)<br>**Syvä vesi** |
+| :---: | :---: |
+| ![Sammalholvi](docs/kuvat/sammalholvi.jpg)<br>**Sammalholvi** | ![Revontuliverho](docs/kuvat/revontuliverho.jpg)<br>**Revontuliverho** |
+| ![Tähtiniitty](docs/kuvat/tahtiniitty.jpg)<br>**Tähtiniitty** | ![Sisäinen aurinko](docs/kuvat/sisainen-aurinko.jpg)<br>**Sisäinen aurinko** |
 
 ## 🚀 Käynnistys
 
@@ -38,7 +47,3 @@ npm run preview  # tarjoile tuotantobuild paikallisesti
 ```
 
 Tai kaksoisklikkaa **`start-preview.bat`** tuotantoversion rakentamiseen ja esikatseluun.
-
-
-<img width="1900" height="954" alt="image" src="https://github.com/user-attachments/assets/0ee60fd7-3718-455e-a682-bfb6720539e6" />
-<img width="1916" height="949" alt="image" src="https://github.com/user-attachments/assets/0bb0b4ad-3f44-4c27-858a-3d74a1c17cdb" />
