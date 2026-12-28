@@ -3,9 +3,10 @@ import "./styles.css";
 import { getLevels } from "./content/levels";
 import { STRINGS, loadLang, saveLang, type Lang } from "./content/i18n";
 import { AudioEngine } from "./audio/AudioEngine";
-import { CalmModel, type CalmEvent, type GameMode } from "./game/CalmModel";
+import { CalmModel, FREE_FLOWER_LIMIT, type CalmEvent, type GameMode, type Point } from "./game/CalmModel";
 import { CalmScene } from "./game/CalmScene";
 import { inputBridge } from "./game/input";
+import { SKY_STOPS, flowerPicture, gardenPicture, getScenery } from "./game/scenery";
 import { readSetting, writeSetting } from "./storage";
 
 declare global {
@@ -33,7 +34,10 @@ const gardenMap = $("#garden-map");
 const breathButton = $("#breath-button");
 const breathLabel = $("#breath-label");
 const abilityChip = $("#ability-chip");
+const abilityText = $("#ability-text");
 const statusLive = $("#status-live");
+const levelIntro = $("#level-intro");
+const phaseNote = $("#phase-note");
 const beginButton = $("#begin-button");
 const continueButton = $("#continue-button");
 
@@ -42,9 +46,16 @@ let highestUnlocked = Number.isFinite(savedUnlocked) ? Math.max(0, Math.min(5, M
 let currentLevel = 0;
 let pausedFrom: GameMode = "playing";
 let overlayTimer = 0;
+let introTimer = 0;
+let noteTimer = 0;
+/** The mode being played, and the mode that the map would start. */
+let freeMode = false;
+let mapFree = false;
+const savedMotion = readSetting("hehku-reduced-motion");
 let motionReduced =
-  readSetting("hehku-reduced-motion") === "true" ||
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  savedMotion === null
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : savedMotion === "true";
 let muted = readSetting("hehku-muted") === "true";
 
 inputBridge.reducedMotion = motionReduced;
@@ -62,18 +73,28 @@ function refreshPulseChip() {
   if (model.config.id < 3 || abilityChip.hidden) return;
   const cooldown = model.state.pulseCooldown;
   abilityChip.classList.toggle("cooling", cooldown > 0);
-  $("#ability-text").textContent =
+  const text =
     cooldown > 0 ? t.pulseRecharging(Math.ceil(cooldown)) : (model.config.abilityHint ?? t.pulseReady);
+  // Called every frame, so touch the DOM only when the text changes.
+  if (abilityText.textContent !== text) abilityText.textContent = text;
 }
 
 function refreshProgress(open?: number, total?: number, carried?: number) {
   const blossoms = model.state.blossoms;
-  const o = open ?? blossoms.filter(Boolean).length;
+  const o = open ?? blossoms.filter((blossom) => blossom.open).length;
   const tot = total ?? blossoms.length;
   const c = carried ?? model.state.carried;
   $("#progress-fill").style.width = `${tot === 0 ? 0 : (o / tot) * 100}%`;
-  $("#progress-label").textContent = t.progress(o, tot, c);
+  $("#progress-label").textContent = model.state.free ? t.freeProgress(o, c) : t.progress(o, tot, c);
 }
+
+// The world is 1280x720 units; draw it with as many pixels as the screen can show.
+const maxScale = window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
+const renderScale = Math.max(
+  1,
+  Math.min(maxScale, (Math.max(screen.width, screen.height) * window.devicePixelRatio) / 1280),
+);
+const gameSize = { width: Math.round(1280 * renderScale), height: Math.round(720 * renderScale) };
 
 const scene = new CalmScene(model, {
   onProgress: (open, total, carried) => {
@@ -87,34 +108,38 @@ const scene = new CalmScene(model, {
   onPulseCooldown: () => {
     refreshPulseChip();
   },
-});
+  onDusk: (alpha) => {
+    $("#app").style.setProperty("--dusk", String(alpha));
+  },
+}, renderScale);
 
 const phaser = new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game-shell",
-  width: 1280,
-  height: 720,
-  backgroundColor: "#071519",
-  transparent: false,
+  ...gameSize,
+  transparent: true,
   antialias: true,
   pixelArt: false,
   render: {
     antialias: true,
     roundPixels: false,
     powerPreference: "high-performance",
-    preserveDrawingBuffer: true,
   },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 1280,
-    height: 720,
+    ...gameSize,
+    // The whole app, so the HUD and dialogs stay visible in fullscreen.
+    fullscreenTarget: "app",
   },
+  disableContextMenu: true,
   scene,
   input: {
     keyboard: true,
     mouse: true,
     touch: true,
+    // One finger can hold the breath button while another one steers.
+    activePointers: 3,
   },
 });
 
@@ -155,20 +180,100 @@ function hide(element: HTMLElement) {
 
 function updateLevelHeader() {
   const config = LEVELS[currentLevel];
-  $("#level-number").textContent = `${t.gardenWord} ${String(config.id).padStart(2, "0")} / 06`;
+  $("#level-number").textContent = freeMode
+    ? t.freeName
+    : `${t.gardenWord} ${String(config.id).padStart(2, "0")} / 06 · ${t.phaseWord} ${model.state.phase + 1} / ${config.phases.length}`;
+  hud.classList.toggle("is-free", freeMode);
+  $('[data-i18n="restart-label"]').textContent = freeMode ? t.freeRestartLabel : t.restartLabel;
   $("#level-name").textContent = config.name;
   abilityChip.hidden = config.id < 3;
-  document.documentElement.style.setProperty("--accent", config.palette.glow);
-  document.documentElement.style.setProperty("--accent-2", config.palette.warm);
+  refreshColors();
 }
 
-async function startLevel(index: number) {
+/** The page around the canvas continues the sky and the ground of the garden. */
+function refreshColors() {
+  const { id, palette } = LEVELS[currentLevel];
+  const { top, mid, horizon, ground } = getScenery(id);
+  const sky = [top, mid, horizon, ground].map((color, index) => `${color} ${SKY_STOPS[index] * 100}%`);
+  const style = document.documentElement.style;
+  style.setProperty("--accent", palette.glow);
+  style.setProperty("--accent-2", palette.warm);
+  style.setProperty("--sky-top", top);
+  style.setProperty("--ground", ground);
+  style.setProperty("--sky", `linear-gradient(${sky.join(", ")})`);
+}
+
+function hideIntro() {
+  clearTimeout(introTimer);
+  clearTimeout(noteTimer);
+  levelIntro.classList.remove("active");
+  phaseNote.classList.remove("active");
+}
+
+function showPhase(phase: number) {
+  hideIntro();
+  const title = t.phaseTitle(phase + 1);
+  const hint = LEVELS[currentLevel].phaseHints[phase - 1];
+  $("#phase-title").textContent = title;
+  $("#phase-text").textContent = hint;
+  phaseNote.classList.add("active");
+  noteTimer = window.setTimeout(hideIntro, 6000);
+  statusLive.textContent = `${title}. ${hint}`;
+}
+
+// ---- the player's own gardens in the free mode
+
+const gardenKey = (index: number) => `hehku-free-${index + 1}`;
+/** Also in memory, so that a garden lasts for the session when storage is blocked. */
+const gardens = new Map<number, Point[]>();
+
+function loadGarden(index: number): Point[] {
+  const known = gardens.get(index);
+  if (known) return known;
+  let garden: Point[] = [];
+  try {
+    const saved: unknown = JSON.parse(readSetting(gardenKey(index)) ?? "[]");
+    if (Array.isArray(saved)) {
+      garden = saved
+        .filter((spot) => Number.isFinite(spot?.x) && Number.isFinite(spot?.y))
+        .map(({ x, y }) => ({ x: Math.max(0, Math.min(1280, x)), y: Math.max(0, Math.min(720, y)) }))
+        .slice(-FREE_FLOWER_LIMIT);
+    }
+  } catch {
+    // Unreadable data: begin with an empty garden.
+  }
+  gardens.set(index, garden);
+  return garden;
+}
+
+function saveGarden(index: number, garden: Point[]) {
+  gardens.set(index, garden);
+  writeSetting(gardenKey(index), JSON.stringify(garden));
+}
+
+function fillIntro() {
+  const { realm, name, subtitle, unlock } = LEVELS[currentLevel];
+  $("#intro-realm").textContent = freeMode ? t.freeName : realm;
+  $("#intro-name").textContent = name;
+  $("#intro-subtitle").textContent = freeMode ? t.freeIntro : subtitle;
+  $("#intro-gift").textContent = unlock && !freeMode ? `✦ ${unlock}` : "";
+}
+
+function showIntro() {
+  hideIntro();
+  fillIntro();
+  levelIntro.classList.add("active");
+  introTimer = window.setTimeout(hideIntro, freeMode ? 9000 : 6500);
+}
+
+function startLevel(index: number, free = false) {
+  freeMode = free;
   currentLevel = Math.max(0, Math.min(highestUnlocked, index));
   clearTimeout(overlayTimer);
-  await audio.start();
+  audio.start();
   audio.setMuted(muted);
   audio.setLevel(LEVELS[currentLevel]);
-  scene.startLevel(currentLevel);
+  scene.startLevel(currentLevel, free, free ? loadGarden(currentLevel) : []);
   updateLevelHeader();
   refreshProgress();
   refreshBreathLabel();
@@ -182,24 +287,36 @@ async function startLevel(index: number) {
   breathButton.hidden = false;
   document.body.classList.add("game-active");
   $("#pause-button").focus();
-  statusLive.textContent = `${LEVELS[currentLevel].name}. ${LEVELS[currentLevel].subtitle}`;
+  showIntro();
+  statusLive.textContent = `${LEVELS[currentLevel].name}. ${free ? t.freeIntro : LEVELS[currentLevel].subtitle}`;
 }
 
 function handleGameEvent(event: CalmEvent) {
   if (event.type === "capture") {
-    audio.chime("capture", LEVELS[currentLevel].frequency * 2);
+    audio.chime("capture", model.state.carried);
     statusLive.textContent = t.captureMsg;
   }
   if (event.type === "release") {
-    audio.chime("release", LEVELS[currentLevel].frequency);
+    audio.chime("release", event.count);
     statusLive.textContent = t.release(event.count ?? 1);
+    if (model.state.free) saveGarden(currentLevel, model.state.blossoms.map(({ x, y }) => ({ x, y })));
   }
   if (event.type === "pulse") {
-    audio.chime("pulse", LEVELS[currentLevel].frequency);
+    audio.chime("pulse");
     statusLive.textContent = t.pulseMsg;
   }
+  if (event.type === "deepBreath") {
+    audio.chime("deepBreath");
+    statusLive.textContent = t.deepBreathMsg;
+  }
+  if (event.type === "phase") {
+    audio.chime("phase");
+    updateLevelHeader();
+    showPhase(event.count ?? 1);
+  }
   if (event.type === "levelComplete") {
-    audio.chime("complete", LEVELS[currentLevel].frequency);
+    hideIntro();
+    audio.chime("complete");
     const nextUnlocked = Math.min(5, currentLevel + 1);
     highestUnlocked = Math.max(highestUnlocked, nextUnlocked);
     writeSetting("hehku-unlocked", String(highestUnlocked));
@@ -210,24 +327,36 @@ function handleGameEvent(event: CalmEvent) {
       if (currentLevel === LEVELS.length - 1) {
         model.setMode("journeyComplete");
         $("#journey-title").textContent = t.journeyTitle;
+        $("#journey-flowers").replaceChildren(...LEVELS.map(flowerPicture));
         show(journeyComplete);
         $("#garden-button").focus();
       } else {
         $("#complete-kicker").textContent = t.completeKicker(LEVELS[currentLevel].realm);
         $("#complete-title").textContent = t.completeTitle(LEVELS[currentLevel].name);
         $("#complete-text").textContent = LEVELS[currentLevel].completion;
+        $("#complete-flower").replaceChildren(flowerPicture(LEVELS[currentLevel]));
         show(levelComplete);
         $("#next-button").focus();
       }
-    }, motionReduced ? 250 : 1150);
+      // Long enough to watch the last flowers open.
+    }, motionReduced ? 900 : 3400);
   }
+}
+
+let breathPointer: number | null = null;
+
+function endBreath() {
+  breathPointer = null;
+  inputBridge.domBreathing = false;
 }
 
 function pauseGame() {
   if (model.state.mode !== "playing") return;
   pausedFrom = model.state.mode;
   model.setMode("paused");
-  inputBridge.domBreathing = false;
+  audio.setPaused(true);
+  endBreath();
+  hideIntro();
   show(pauseScreen);
   breathButton.hidden = true;
   abilityChip.hidden = true;
@@ -238,25 +367,29 @@ function pauseGame() {
 
 function resumeGame() {
   if (model.state.mode !== "paused") return;
-  model.setMode(pausedFrom === "playing" ? "playing" : pausedFrom);
+  model.setMode(pausedFrom);
+  audio.setPaused(false);
   hide(pauseScreen);
   breathButton.hidden = false;
   abilityChip.hidden = model.config.id < 3;
   $("#pause-button").focus();
 }
 
-function openMap() {
+function openMap(free = false) {
+  mapFree = free;
   renderLevelMap();
   hide(welcome);
   hide(journeyComplete);
   show(gardenMap);
   document.body.classList.remove("game-active");
-  gardenMap.querySelector<HTMLButtonElement>(".level-card:not(:disabled)")?.focus();
+  gardenMap.querySelectorAll<HTMLButtonElement>(".level-card")[highestUnlocked]?.focus();
 }
 
 function returnToMenu() {
   model.setMode("menu");
-  inputBridge.domBreathing = false;
+  audio.stopAmbience();
+  hideIntro();
+  endBreath();
   hide(pauseScreen);
   hide(gardenMap);
   hide(levelComplete);
@@ -278,6 +411,8 @@ function refreshContinueButton() {
 function renderLevelMap() {
   const grid = $("#level-grid");
   grid.replaceChildren();
+  $("#free-toggle").setAttribute("aria-pressed", String(mapFree));
+  $("#free-toggle-text").textContent = mapFree ? t.freeMapOn : t.freeMapOff;
   LEVELS.forEach((level, index) => {
     const button = document.createElement("button");
     button.className = "level-card";
@@ -285,9 +420,11 @@ function renderLevelMap() {
     button.innerHTML = `
       <small>${String(level.id).padStart(2, "0")} · ${index <= highestUnlocked ? t.mapOpen : t.mapDormant}</small>
       <strong>${level.name}</strong>
-      <span>${t.mapFlowers(level.goal)}</span>
+      <span>${mapFree ? t.freeCard(loadGarden(index).length) : t.mapFlowers(level.goal)}</span>
     `;
-    button.addEventListener("click", () => void startLevel(index));
+    button.style.setProperty("--card-accent", level.palette.glow);
+    button.prepend(gardenPicture(level));
+    button.addEventListener("click", () => startLevel(index, mapFree));
     grid.append(button);
   });
 }
@@ -296,7 +433,7 @@ function setMuted(value: boolean) {
   muted = value;
   audio.setMuted(muted);
   writeSetting("hehku-muted", String(muted));
-  $("#sound-button").textContent = muted ? "×" : "◌";
+  $("#sound-button").classList.toggle("is-muted", muted);
   $("#sound-button").setAttribute("aria-label", muted ? t.unmuteAria : t.muteAria);
   $("#pause-sound-button").setAttribute("aria-pressed", String(!muted));
 }
@@ -361,7 +498,8 @@ function applyStaticTexts() {
   setText("resume-label", t.resumeLabel);
   setText("motion-label", t.motionLabel);
   setText("pause-sound-label", t.soundToggleLabel);
-  setText("restart-label", t.restartLabel);
+  setText("restart-label", freeMode ? t.freeRestartLabel : t.restartLabel);
+  setText("free-label", t.freeLabel);
   setText("menu-label", t.menuLabel);
   setText("safety-note", t.safetyNote);
   setText("map-kicker", t.mapKicker);
@@ -392,31 +530,28 @@ function setLang(next: Lang) {
   t = STRINGS[lang];
   LEVELS = getLevels(lang);
   saveLang(lang);
-  const wasPlaying = model.state.mode === "playing";
+  // The switcher is only on the welcome screen, so no garden is being played here.
   model.setLang(lang);
-  audio.setLevel(LEVELS[currentLevel]);
   applyStaticTexts();
-  if (wasPlaying) {
-    // Lataa nykyinen taso uudelleen uudella kielellä keskeyttämättä peliä.
-    model.loadLevel(currentLevel);
-    scene.startLevel(currentLevel);
-    updateLevelHeader();
-    refreshProgress();
-    refreshBreathLabel();
-    refreshPulseChip();
-    statusLive.textContent = `${LEVELS[currentLevel].name}. ${LEVELS[currentLevel].subtitle}`;
-  }
   statusLive.textContent = t.languageSwitched;
 }
 
-beginButton.addEventListener("click", () => void startLevel(0));
+beginButton.addEventListener("click", () => startLevel(0));
 continueButton.addEventListener("click", () => openMap());
-$("#next-button").addEventListener("click", () => void startLevel(currentLevel + 1));
-$("#replay-button").addEventListener("click", () => void startLevel(currentLevel));
-$("#garden-button").addEventListener("click", openMap);
+$("#next-button").addEventListener("click", () => startLevel(currentLevel + 1));
+$("#replay-button").addEventListener("click", () => startLevel(currentLevel));
+$("#garden-button").addEventListener("click", () => openMap());
+$("#free-button").addEventListener("click", () => openMap(true));
+$("#free-toggle").addEventListener("click", () => {
+  mapFree = !mapFree;
+  renderLevelMap();
+});
 $("#pause-button").addEventListener("click", pauseGame);
 $("#resume-button").addEventListener("click", resumeGame);
-$("#restart-button").addEventListener("click", () => void startLevel(currentLevel));
+$("#restart-button").addEventListener("click", () => {
+  if (freeMode) saveGarden(currentLevel, []);
+  startLevel(currentLevel, freeMode);
+});
 $("#menu-button").addEventListener("click", returnToMenu);
 $("#map-close-button").addEventListener("click", returnToMenu);
 $("#sound-button").addEventListener("click", () => setMuted(!muted));
@@ -429,29 +564,42 @@ document.querySelectorAll<HTMLButtonElement>(".lang-button").forEach((button) =>
   });
 });
 
+abilityChip.addEventListener("click", () => {
+  if (model.state.mode === "playing") inputBridge.pulseRequested = true;
+});
+
 breathButton.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || breathPointer !== null) return;
   event.preventDefault();
+  breathPointer = event.pointerId;
   inputBridge.domBreathing = true;
   breathButton.setPointerCapture(event.pointerId);
 });
 
 for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"] as const) {
   breathButton.addEventListener(eventName, (event) => {
+    // Ignore other fingers: only the one holding the button ends the breath.
+    if (event.pointerId !== breathPointer) return;
     event.preventDefault();
-    inputBridge.domBreathing = false;
+    endBreath();
   });
 }
 
-window.addEventListener("pointerup", () => {
-  inputBridge.domBreathing = false;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    pauseGame();
+    audio.suspend();
+  } else {
+    audio.resume();
+  }
 });
 
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && model.state.mode === "playing") pauseGame();
-});
+const GAME_KEYS = ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 
 window.addEventListener("keydown", (event) => {
-  if (event.code === "Space" && model.state.mode === "playing") event.preventDefault();
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (GAME_KEYS.includes(event.code) && model.state.mode === "playing") event.preventDefault();
+  if (event.code === "KeyF" && !event.repeat && model.state.mode === "playing") scene.toggleFullscreen();
   if (event.code === "KeyE" && model.state.mode === "playing") inputBridge.pulseRequested = true;
   if (!event.repeat && (event.code === "KeyP" || event.code === "Escape")) {
     if (model.state.mode === "playing") pauseGame();
@@ -459,9 +607,15 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
+// Some browsers click the focused button on key up, which would pause the game.
+window.addEventListener("keyup", (event) => {
+  if (event.code === "Space" && model.state.mode === "playing") event.preventDefault();
+});
+
 window.render_game_to_text = () => JSON.stringify(model.visibleState());
 window.advanceTime = (ms: number) => scene.advanceDeterministic(ms);
 
+refreshColors();
 setMuted(muted);
 applyStaticTexts();
 syncOverlayFocus();

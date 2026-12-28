@@ -8,6 +8,9 @@
   --accent: #98f6c8;
   --accent-2: #ffd18a;
   --deep: #071519;
+  --sky-top: #0a2230;
+  --ground: #061715;
+  --sky: linear-gradient(var(--sky-top), var(--ground));
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: "Segoe UI Variable", "Avenir Next", "Trebuchet MS", sans-serif;
   background: var(--deep);
@@ -33,8 +36,31 @@ body,
   overflow: hidden;
 }
 
-body {
-  background: #071519;
+/* Bars above and below the garden continue its sky and its ground... */
+body,
+#app {
+  background: linear-gradient(var(--sky-top) 50%, var(--ground) 50%);
+}
+
+/* ...and bars at the sides continue the whole gradient. */
+@media (min-aspect-ratio: 16/9) {
+  body,
+  #app {
+    background: var(--sky);
+  }
+}
+
+/* The dusk of a sleeping garden also covers the page around the canvas. */
+#app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--ground);
+  opacity: var(--dusk, 0);
+}
+
+#game-shell {
+  position: relative;
 }
 
 button {
@@ -72,21 +98,22 @@ button:focus-visible {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
+  /* Visible at once: a hidden dialog cannot take keyboard focus. */
+  transition: opacity 400ms var(--ease), visibility 0s;
 }
 
 .overlay--welcome {
   overflow: auto;
   background:
-    radial-gradient(circle at 50% 45%, rgba(50, 135, 109, 0.08), transparent 35%),
-    linear-gradient(135deg, rgba(3, 19, 21, 0.83), rgba(5, 30, 32, 0.67));
-  backdrop-filter: blur(12px);
+    radial-gradient(ellipse at 50% 46%, rgba(3, 17, 20, 0.74), rgba(3, 17, 20, 0.4) 62%, rgba(3, 17, 20, 0.12));
+  backdrop-filter: blur(2px);
 }
 
 .welcome__halo {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(64vw, 760px);
+  width: min(64vw, 760px, 90vh);
   aspect-ratio: 1;
   border: 1px solid rgba(151, 246, 200, 0.08);
   border-radius: 50%;
@@ -153,6 +180,7 @@ h1 {
 h1 span {
   color: var(--accent);
   font-style: italic;
+  text-shadow: 0 0 60px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .welcome__lead {
@@ -166,6 +194,7 @@ h1 span {
 
 .welcome__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
   margin: 30px 0 18px;
@@ -339,6 +368,10 @@ h1 span {
   text-transform: uppercase;
 }
 
+.is-free .hud__progress-track {
+  visibility: hidden;
+}
+
 .hud__progress-track {
   width: 100%;
   height: 2px;
@@ -362,6 +395,26 @@ h1 span {
   pointer-events: auto;
 }
 
+.icon-button svg {
+  display: block;
+  width: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-off,
+.is-muted .icon-on {
+  display: none;
+}
+
+.is-muted .icon-off {
+  display: inline;
+}
+
 .icon-button {
   width: 42px;
   height: 42px;
@@ -371,6 +424,79 @@ h1 span {
   background: rgba(4, 23, 25, 0.42);
   backdrop-filter: blur(8px);
   cursor: pointer;
+}
+
+.level-intro {
+  position: fixed;
+  z-index: 8;
+  top: 12%;
+  left: 50%;
+  width: min(88vw, 620px);
+  padding: 30px 50px;
+  translate: -50% 14px;
+  background: radial-gradient(closest-side, rgba(3, 14, 16, 0.72), rgba(3, 14, 16, 0.4) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  transition: opacity 1100ms ease, translate 1400ms var(--ease);
+}
+
+.level-intro.active {
+  translate: -50% 0;
+  opacity: 1;
+}
+
+.level-intro .eyebrow {
+  text-transform: uppercase;
+}
+
+.level-intro__name {
+  margin: 6px 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  line-height: 1.05;
+}
+
+.level-intro__text {
+  margin: 0 auto;
+  max-width: 480px;
+  color: rgba(234, 255, 246, 0.86);
+  text-wrap: balance;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.level-intro__gift {
+  margin: 14px 0 0;
+  color: var(--accent-2);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+}
+
+.phase-note {
+  position: fixed;
+  z-index: 8;
+  top: 15%;
+  left: 50%;
+  width: min(88vw, 520px);
+  padding: 20px 44px;
+  translate: -50% 10px;
+  background: radial-gradient(closest-side, rgba(3, 14, 16, 0.7), rgba(3, 14, 16, 0.36) 62%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  transition: opacity 900ms ease, translate 1200ms var(--ease);
+}
+
+.phase-note.active {
+  translate: -50% 0;
+  opacity: 1;
+}
+
+.phase-note .eyebrow {
+  margin-bottom: 6px;
+  text-transform: uppercase;
 }
 
 .ability-chip {
@@ -390,11 +516,14 @@ h1 span {
   font-size: 0.65rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
   transition: opacity 300ms;
 }
 
 .ability-chip.cooling {
   opacity: 0.45;
+  cursor: default;
 }
 
 .breath-button {
@@ -435,9 +564,10 @@ h1 span {
 }
 
 .overlay--dialog {
+  overflow: auto;
   padding: 20px;
-  background: rgba(2, 14, 16, 0.64);
-  backdrop-filter: blur(16px);
+  background: rgba(2, 12, 14, 0.42);
+  backdrop-filter: blur(7px);
 }
 
 .dialog {
@@ -446,7 +576,8 @@ h1 span {
   border: 1px solid rgba(210, 255, 237, 0.13);
   border-radius: 28px;
   background:
-    linear-gradient(145deg, rgba(13, 43, 41, 0.9), rgba(4, 23, 26, 0.92));
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 58%),
+    color-mix(in srgb, var(--ground) 90%, transparent);
   box-shadow: 0 30px 100px rgba(0, 0, 0, 0.42);
   text-align: center;
 }
@@ -471,35 +602,17 @@ h1 span {
 }
 
 .dialog__flower {
-  position: relative;
-  width: 82px;
-  height: 82px;
-  margin: -8px auto 28px;
-  animation: flower-turn 18s linear infinite;
+  width: 132px;
+  height: 132px;
+  margin: -14px auto 16px;
+  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--accent) 55%, transparent));
+  animation: flower-turn 60s linear infinite;
 }
 
-.dialog__flower::before,
-.dialog__flower::after,
-.dialog__flower span::before,
-.dialog__flower span::after {
-  content: "";
-  position: absolute;
-  inset: 20px 31px;
-  border-radius: 50% 50% 20% 50%;
-  background: linear-gradient(180deg, var(--accent), rgba(151, 246, 200, 0.15));
-  transform-origin: 10px 21px;
-}
-
-.dialog__flower::after {
-  rotate: 90deg;
-}
-
-.dialog__flower span::before {
-  rotate: 180deg;
-}
-
-.dialog__flower span::after {
-  rotate: 270deg;
+.dialog__flower canvas,
+.bouquet canvas {
+  display: block;
+  width: 100%;
 }
 
 @keyframes flower-turn {
@@ -508,11 +621,12 @@ h1 span {
   }
 }
 
-.constellation {
-  margin-bottom: 24px;
-  color: var(--accent-2);
-  font-size: 1.5rem;
-  letter-spacing: 0.25em;
+.bouquet {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-bottom: 22px;
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent-2) 40%, transparent));
 }
 
 .pause-options {
@@ -580,16 +694,28 @@ h1 span {
   width: min(94vw, 750px);
 }
 
+.map-mode {
+  margin-top: 20px;
+}
+
+.map-mode i {
+  flex: none;
+  margin-left: 14px;
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin: 28px 0;
+  margin: 14px 0 20px;
 }
 
 .level-card {
-  min-height: 104px;
-  padding: 15px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 138px;
+  padding: 64px 15px 13px;
   border: 1px solid var(--line);
   border-radius: 16px;
   color: var(--ink);
@@ -601,12 +727,38 @@ h1 span {
 
 .level-card:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: var(--accent);
+  border-color: var(--card-accent);
+}
+
+.level-card canvas {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 900ms var(--ease);
+}
+
+.level-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent 12%, rgba(2, 10, 12, 0.86) 74%);
+}
+
+.level-card:hover:not(:disabled) canvas {
+  scale: 1.06;
 }
 
 .level-card:disabled {
   cursor: not-allowed;
-  opacity: 0.32;
+  opacity: 0.4;
+}
+
+.level-card:disabled canvas {
+  filter: grayscale(0.85) brightness(0.6);
 }
 
 .level-card small,
@@ -615,7 +767,7 @@ h1 span {
 }
 
 .level-card small {
-  color: var(--accent);
+  color: var(--card-accent);
   font-size: 0.58rem;
   letter-spacing: 0.16em;
 }
@@ -629,7 +781,7 @@ h1 span {
 }
 
 .level-card span {
-  color: var(--faint);
+  color: var(--muted);
   font-size: 0.65rem;
 }
 
@@ -714,12 +866,41 @@ h1 span {
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
+  .phase-note {
+    top: 13%;
+    padding: 10px 40px;
+  }
+
+  .level-intro {
+    top: 13%;
+    padding: 14px 40px;
+  }
+
+  .level-intro__gift {
+    display: none;
+  }
+
+  .dialog__flower {
+    width: 64px;
+    height: 64px;
+    margin: -8px auto 6px;
+  }
+
+  .dialog h2 {
+    margin: 6px 0 8px;
+    font-size: 1.8rem;
+  }
+
+  .dialog p:not(.eyebrow):not(.safety-note) {
+    margin-bottom: 12px;
+  }
+
   .welcome__content {
     transform: scale(0.82);
   }
 
   .dialog {
-    transform: scale(0.86);
+    padding: 24px 32px;
   }
 }
 
@@ -729,17 +910,7 @@ h1 span {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-}
-
+/* main.ts sets this class from the saved choice, or from the system preference. */
 body.reduced-motion *,
 body.reduced-motion *::before,
 body.reduced-motion *::after {

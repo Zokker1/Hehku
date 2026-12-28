@@ -36,6 +36,9 @@
             <button id="continue-button" class="button button--quiet" hidden>
               <span data-i18n="continue-fallback">Jatka puutarhaa</span>
             </button>
+            <button id="free-button" class="button button--quiet">
+              <span data-i18n="free-label">Vapaa hetki</span>
+            </button>
           </div>
 
           <div class="welcome__lang">
@@ -79,15 +82,36 @@
           <span id="progress-label">0 / 5 kukkaa</span>
         </div>
         <div class="hud__actions">
-          <button id="sound-button" class="icon-button" aria-label="Mykistä äänet" title="Äänet">◌</button>
-          <button id="pause-button" class="icon-button" aria-label="Keskeytä peli" title="Tauko">Ⅱ</button>
+          <button id="sound-button" class="icon-button" aria-label="Mykistä äänet" title="Äänet">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" />
+              <path class="icon-on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" />
+              <path class="icon-off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+            </svg>
+          </button>
+          <button id="pause-button" class="icon-button" aria-label="Keskeytä peli" title="Tauko">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+          </button>
         </div>
       </div>
 
-      <div id="ability-chip" class="ability-chip" hidden>
-        <span id="ability-icon">✦</span>
-        <span id="ability-text">Tyyneyspulssi valmis · E</span>
+      <!-- Screen readers get the same text from #status-live. -->
+      <div id="level-intro" class="level-intro" aria-hidden="true">
+        <p id="intro-realm" class="eyebrow"></p>
+        <p id="intro-name" class="level-intro__name"></p>
+        <p id="intro-subtitle" class="level-intro__text"></p>
+        <p id="intro-gift" class="level-intro__gift"></p>
       </div>
+
+      <div id="phase-note" class="phase-note" aria-hidden="true">
+        <p id="phase-title" class="eyebrow"></p>
+        <p id="phase-text" class="level-intro__text"></p>
+      </div>
+
+      <button id="ability-chip" type="button" class="ability-chip" hidden>
+        <span id="ability-icon" aria-hidden="true">✦</span>
+        <span id="ability-text">Tyyneyspulssi valmis · E</span>
+      </button>
 
       <button id="breath-button" class="breath-button" hidden aria-label="Pidä pohjassa vetääksesi henkeä">
         <span class="breath-button__rings" aria-hidden="true"></span>
@@ -104,7 +128,7 @@
         aria-labelledby="complete-title"
       >
         <div class="dialog dialog--complete">
-          <div class="dialog__flower" aria-hidden="true"><span></span></div>
+          <div id="complete-flower" class="dialog__flower" aria-hidden="true"></div>
           <p id="complete-kicker" class="eyebrow">PUUTARHA ON HEREILLÄ</p>
           <h2 id="complete-title">Aamukaste hengittää</h2>
           <p id="complete-text">Jokainen hellitetty ajatus jätti jälkeensä hieman enemmän valoa.</p>
@@ -125,7 +149,7 @@
         aria-labelledby="journey-title"
       >
         <div class="dialog dialog--journey">
-          <div class="constellation" aria-hidden="true">✦　·　✧　·　✦</div>
+          <div id="journey-flowers" class="bouquet" aria-hidden="true"></div>
           <p class="eyebrow" data-i18n="journey-kicker">KAIKKI KUUSI PUUTARHAA</p>
           <h2 id="journey-title" data-i18n="journey-title">Valo kulkee nyt kanssasi</h2>
           <p data-i18n="journey-text">
@@ -178,6 +202,9 @@
         <div class="dialog dialog--map">
           <p class="eyebrow" data-i18n="map-kicker">HILJAISUUDEN PUUTARHA</p>
           <h2 id="map-title" data-i18n="map-title">Valitse paikka, johon palaat</h2>
+          <button id="free-toggle" class="toggle-button map-mode" aria-pressed="false">
+            <span id="free-toggle-text">Matka</span><i aria-hidden="true"></i>
+          </button>
           <div id="level-grid" class="level-grid"></div>
           <button id="map-close-button" class="button button--quiet">
             <span data-i18n="map-close-label">Sulje kartta</span>

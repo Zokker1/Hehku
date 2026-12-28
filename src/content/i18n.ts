@@ -43,6 +43,17 @@ export interface UiStrings {
   footer3: string;
   progressLabel: string;
   gardenWord: string;
+  phaseWord: string;
+  freeName: string;
+  freeIntro: string;
+  freeLabel: string;
+  freeMapOn: string;
+  freeMapOff: string;
+  freeCard(count: number): string;
+  freeProgress(count: number, carried: number): string;
+  freeRestartLabel: string;
+  phaseTitle(phase: number): string;
+  deepBreathMsg: string;
   progress(open: number, total: number, carried: number): string;
   muteAria: string;
   unmuteAria: string;
@@ -111,6 +122,20 @@ const fi: UiStrings = {
   footer3: "6 maailmaa",
   progressLabel: "Tason edistyminen",
   gardenWord: "PUUTARHA",
+  phaseWord: "VAIHE",
+  freeName: "VAPAA HETKI",
+  freeIntro: "Ei tavoitetta. Kun rengas kasvaa, hengitä sisään. Kun se pienenee, hengitä ulos. Kukat jäävät siihen, missä vapautat ne.",
+  freeLabel: "Vapaa hetki",
+  freeMapOn: "Vapaa hetki: kasvata omaa puutarhaasi ilman tavoitetta",
+  freeMapOff: "Matka: herätä puutarha kolmessa vaiheessa",
+  freeCard: (count) => (count === 0 ? "Oma puutarha odottaa" : count === 1 ? "1 oma kukka" : `${count} omaa kukkaa`),
+  freeProgress: (count, carried) => {
+    const flowers = count === 1 ? "1 kukka" : `${count} kukkaa`;
+    return carried > 0 ? `${flowers} · ${carried} mukana` : flowers;
+  },
+  freeRestartLabel: "Tyhjennä oma puutarha",
+  phaseTitle: (phase) => (phase === 2 ? "Lisää valoa saapuu" : "Viimeiset valot heräävät"),
+  deepBreathMsg: "Syvä hengitys rauhoitti lähellä olevat säikeet.",
   progress: (open, total, carried) =>
     carried > 0 ? `${open} / ${total} kukkaa · ${carried} mukana` : `${open} / ${total} kukkaa`,
   muteAria: "Mykistä äänet",
@@ -125,7 +150,7 @@ const fi: UiStrings = {
   pulseReady: "Pulssi valmis",
   pulseRecharging: (seconds) => `Pulssi palautuu · ${seconds} s`,
   captureMsg: "Valosäie rauhoittui. Vapauta hengitys istuttaaksesi sen.",
-  release: (count) => `${count} uutta kukkaa avautui.`,
+  release: (count) => (count === 1 ? "1 uusi kukka avautui." : `${count} uutta kukkaa avautui.`),
   pulseMsg: "Tyyneyspulssi kulki puutarhan läpi.",
   completeKicker: (realm) => `${realm.toUpperCase()} ON HEREILLÄ`,
   completeTitle: (name) => `${name} hengittää`,
@@ -149,7 +174,7 @@ const fi: UiStrings = {
   mapTitle: "Valitse paikka, johon palaat",
   mapCloseLabel: "Sulje kartta",
   mapOpen: "AVOINNA",
-  mapDormant: "LEPO TILASSA",
+  mapDormant: "LEPOTILASSA",
   mapFlowers: (goal) => `${goal} valokukkaa`,
   continueWith: (name) => `Jatka: ${name}`,
   orientationText: "Käännä laite vaakasuoraan, jotta puutarhalla on tilaa hengittää.",
@@ -181,6 +206,20 @@ const en: UiStrings = {
   footer3: "6 worlds",
   progressLabel: "Level progress",
   gardenWord: "GARDEN",
+  phaseWord: "PHASE",
+  freeName: "FREE MOMENT",
+  freeIntro: "There is no goal. Breathe in as the ring grows, and out as it shrinks. Flowers stay where you release them.",
+  freeLabel: "Free moment",
+  freeMapOn: "Free moment: grow a garden of your own, without a goal",
+  freeMapOff: "Journey: wake the garden in three phases",
+  freeCard: (count) => (count === 0 ? "Your garden awaits" : count === 1 ? "1 flower of yours" : `${count} flowers of yours`),
+  freeProgress: (count, carried) => {
+    const flowers = count === 1 ? "1 flower" : `${count} flowers`;
+    return carried > 0 ? `${flowers} · ${carried} carried` : flowers;
+  },
+  freeRestartLabel: "Clear your garden",
+  phaseTitle: (phase) => (phase === 2 ? "More light arrives" : "The last lights awaken"),
+  deepBreathMsg: "A deep breath calmed the threads nearby.",
   progress: (open, total, carried) =>
     carried > 0 ? `${open} / ${total} flowers · ${carried} carried` : `${open} / ${total} flowers`,
   muteAria: "Mute sounds",

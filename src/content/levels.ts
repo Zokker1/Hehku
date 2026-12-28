@@ -11,17 +11,28 @@ export interface LevelPalette {
   mist: string;
 }
 
+export interface Phase {
+  count: number;
+  kinds: KnotKind[];
+}
+
 export interface LevelConfig {
   id: number;
   name: string;
   realm: string;
   subtitle: string;
   completion: string;
+  /** All flowers of the garden: the sum of its phases. */
   goal: number;
+  /** Lights arrive in phases, each with its own mix of threads. */
+  phases: Phase[];
+  /** How strongly the water or the wind carries the threads along. */
+  current: number;
   seed: number;
-  kinds: KnotKind[];
   unlock: string | null;
   abilityHint: string | null;
+  /** Shown when the second and the third phase begin. */
+  phaseHints: [string, string];
   palette: LevelPalette;
   frequency: number;
 }
@@ -33,16 +44,21 @@ interface LevelText {
   completion: string;
   unlock: string | null;
   abilityHint: string | null;
+  phaseHints: [string, string];
 }
 
-type LevelBase = Omit<LevelConfig, keyof LevelText>;
+type LevelBase = Omit<LevelConfig, keyof LevelText | "goal">;
 
 const BASES: LevelBase[] = [
   {
     id: 1,
-    goal: 5,
+    phases: [
+      { count: 3, kinds: ["drift"] },
+      { count: 4, kinds: ["drift"] },
+      { count: 5, kinds: ["drift", "drift", "orbit"] },
+    ],
+    current: 0,
     seed: 2741,
-    kinds: ["drift"],
     palette: {
       deep: "#07191c",
       mid: "#123c38",
@@ -55,9 +71,13 @@ const BASES: LevelBase[] = [
   },
   {
     id: 2,
-    goal: 6,
+    phases: [
+      { count: 4, kinds: ["drift", "orbit"] },
+      { count: 4, kinds: ["orbit"] },
+      { count: 5, kinds: ["drift", "orbit"] },
+    ],
+    current: 9,
     seed: 4819,
-    kinds: ["drift", "orbit"],
     palette: {
       deep: "#071525",
       mid: "#15395a",
@@ -70,9 +90,13 @@ const BASES: LevelBase[] = [
   },
   {
     id: 3,
-    goal: 7,
+    phases: [
+      { count: 4, kinds: ["drift", "shy"] },
+      { count: 5, kinds: ["shy", "drift"] },
+      { count: 5, kinds: ["shy", "shy", "orbit"] },
+    ],
+    current: 0,
     seed: 9107,
-    kinds: ["drift", "shy"],
     palette: {
       deep: "#101b16",
       mid: "#304532",
@@ -85,9 +109,13 @@ const BASES: LevelBase[] = [
   },
   {
     id: 4,
-    goal: 8,
+    phases: [
+      { count: 4, kinds: ["shy", "orbit"] },
+      { count: 5, kinds: ["orbit", "shy"] },
+      { count: 6, kinds: ["shy", "orbit", "drift"] },
+    ],
+    current: 5,
     seed: 1283,
-    kinds: ["shy", "orbit"],
     palette: {
       deep: "#120f26",
       mid: "#39295f",
@@ -100,9 +128,13 @@ const BASES: LevelBase[] = [
   },
   {
     id: 5,
-    goal: 9,
+    phases: [
+      { count: 5, kinds: ["drift", "echo", "orbit"] },
+      { count: 5, kinds: ["echo", "drift"] },
+      { count: 6, kinds: ["orbit", "echo", "shy"] },
+    ],
+    current: 0,
     seed: 7733,
-    kinds: ["drift", "echo", "orbit"],
     palette: {
       deep: "#111626",
       mid: "#263c59",
@@ -115,9 +147,13 @@ const BASES: LevelBase[] = [
   },
   {
     id: 6,
-    goal: 10,
+    phases: [
+      { count: 5, kinds: ["drift", "shy", "orbit", "echo"] },
+      { count: 6, kinds: ["shy", "echo"] },
+      { count: 7, kinds: ["orbit", "echo", "shy", "drift"] },
+    ],
+    current: 4,
     seed: 6047,
-    kinds: ["drift", "shy", "orbit", "echo"],
     palette: {
       deep: "#211511",
       mid: "#5b342b",
@@ -139,6 +175,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Pienikin hellittäminen voi saada kokonaisen aamun avautumaan.",
       unlock: "Hengityskehä",
       abilityHint: null,
+      phaseHints: [
+        "Hengitä pitkään. Mitä syvempi hengitys, sitä kauemmas se kantaa.",
+        "Renkaalliset säikeet kiertävät sinua. Odota, että ne kaartavat luoksesi.",
+      ],
     },
     {
       name: "Syvä vesi",
@@ -147,6 +187,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Syvyys ei vaatinut sinua kiirehtimään. Se vain kantoi.",
       unlock: "Leveämpi hengityskehä",
       abilityHint: null,
+      phaseHints: [
+        "Virtaus voimistuu. Anna sen tuoda valot sinulle.",
+        "Koko vesi liikkuu nyt. Kellu mukana.",
+      ],
     },
     {
       name: "Sammalholvi",
@@ -155,6 +199,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Paikallaan olo ei ollut pysähtymistä. Se oli kuuntelemista.",
       unlock: "Tyyneyspulssi",
       abilityHint: "E · tyyneyspulssi",
+      phaseHints: [
+        "Pysähdy hetkeksi, niin säikeet uskaltavat lähemmäs.",
+        "Ujot säikeet rauhoittuvat, kun lähestyt sisään hengittäen.",
+      ],
     },
     {
       name: "Revontuliverho",
@@ -163,6 +211,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Taivas taipui, koska et yrittänyt pitää siitä kiinni.",
       unlock: "Lempeä lähestyminen",
       abilityHint: "E · tyyneyspulssi",
+      phaseHints: [
+        "Tuuli herää. Pitkä uloshengitys tyynnyttää sen, mikä on lähellä.",
+        "Viimeiset valot piileskelevät revontulten alla.",
+      ],
     },
     {
       name: "Tähtiniitty",
@@ -171,6 +223,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Yksikään valo ei ollut yksin. Jokainen vastasi toisen hehkuun.",
       unlock: "Resonanssiketju",
       abilityHint: "E · resonanssipulssi",
+      phaseHints: [
+        "Kaikuva säie kutsuu kaikki naapurinsa. Aloita siitä.",
+        "Seuraa viivoja: ne näyttävät, kuka vastaa kenellekin.",
+      ],
     },
     {
       name: "Sisäinen aurinko",
@@ -179,6 +235,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Valo ei tullut ulkopuolelta. Se odotti, että tekisit sille tilaa.",
       unlock: "Koko puutarha",
       abilityHint: "E · valopulssi",
+      phaseHints: [
+        "Ujot ja kaikuvat kulkevat yhdessä. Rauhoita ensin kaiku.",
+        "Kaikki valot ovat nyt täällä. Ota aikasi.",
+      ],
     },
   ],
   en: [
@@ -189,6 +249,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Even a small letting go can open an entire morning.",
       unlock: "Breath ring",
       abilityHint: null,
+      phaseHints: [
+        "Breathe slowly. The deeper the breath, the further it reaches.",
+        "Ringed threads circle around you. Wait for them to curve your way.",
+      ],
     },
     {
       name: "Deep Water",
@@ -197,6 +261,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "The depth never asked you to hurry. It simply carried you.",
       unlock: "Wider breath ring",
       abilityHint: null,
+      phaseHints: [
+        "The current grows stronger. Let it bring the lights to you.",
+        "All the water is moving now. Float along.",
+      ],
     },
     {
       name: "Moss Vault",
@@ -205,6 +273,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "Stillness was not stopping. It was listening.",
       unlock: "Calm pulse",
       abilityHint: "E · calm pulse",
+      phaseHints: [
+        "Stay still for a moment and the threads will dare to come closer.",
+        "Shy threads stay calm when you approach on an inward breath.",
+      ],
     },
     {
       name: "Aurora Veil",
@@ -213,6 +285,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "The sky bent toward you because you did not try to hold it.",
       unlock: "Gentle approach",
       abilityHint: "E · calm pulse",
+      phaseHints: [
+        "The wind wakes. A long breath out calms whatever is near.",
+        "The last lights are hiding beneath the aurora.",
+      ],
     },
     {
       name: "Star Meadow",
@@ -221,6 +297,10 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "No light was alone. Each answered another's glow.",
       unlock: "Resonance chain",
       abilityHint: "E · resonance pulse",
+      phaseHints: [
+        "An echo thread calls all its neighbours. Begin with it.",
+        "Follow the lines: they show who will answer whom.",
+      ],
     },
     {
       name: "Inner Sun",
@@ -229,14 +309,19 @@ const TEXTS: Record<Lang, LevelText[]> = {
       completion: "The light never came from outside. It waited for you to make room for it.",
       unlock: "The whole garden",
       abilityHint: "E · light pulse",
+      phaseHints: [
+        "The shy and the echoing travel together. Calm the echo first.",
+        "All the lights are here now. Take your time.",
+      ],
     },
   ],
 };
 
 export function getLevels(lang: Lang): LevelConfig[] {
   const texts = TEXTS[lang] ?? TEXTS.fi;
-  return BASES.map((base, index) => ({ ...base, ...texts[index] }));
+  return BASES.map((base, index) => ({
+    ...base,
+    ...texts[index],
+    goal: base.phases.reduce((sum, phase) => sum + phase.count, 0),
+  }));
 }
-
-/** Finnish levels (default, backwards compatible). */
-export const LEVELS: LevelConfig[] = getLevels("fi");
