@@ -447,7 +447,7 @@ function setReducedMotion(value: boolean) {
   $("#motion-button").setAttribute("aria-pressed", String(value));
 }
 
-/** Päivitä kaikki staattiset DOM-tekstit valitulle kielelle. */
+/** Update all static DOM strings for the selected language. */
 function applyStaticTexts() {
   document.documentElement.lang = lang;
   document.title = t.metaTitle;
@@ -514,7 +514,7 @@ function applyStaticTexts() {
   });
   $("#language-switcher")?.setAttribute("aria-label", t.langLabel);
 
-  // Päivitä dynaamiset näkymät kesken olevan pelin päälle.
+  // Refresh dynamic views if a garden is currently active.
   refreshContinueButton();
   if (document.body.classList.contains("game-active") || model.state.mode === "playing") {
     updateLevelHeader();

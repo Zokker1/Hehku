@@ -11,10 +11,7 @@ export function loadLang(): Lang {
   } catch {
     // Storage unavailable (e.g. private mode) — fall through to default.
   }
-  if (typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("en")) {
-    return "en";
-  }
-  return "fi";
+  return "en";
 }
 
 export function saveLang(lang: Lang) {

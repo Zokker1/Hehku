@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fi">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,86 +10,86 @@
     />
     <meta
       name="description"
-      content="HEHKU on rauhallinen, selainpohjainen valopuutarhapeli ilman aikapainetta tai epäonnistumista."
+      content="HEHKU is a calm, browser-based light garden game with no time pressure and no failure."
     />
-    <title>HEHKU — Hiljaisuuden puutarha</title>
+    <title>HEHKU — Garden of Silence</title>
   </head>
   <body>
     <main id="app">
-      <div id="game-shell" aria-label="HEHKU-pelin pelialue"></div>
+      <div id="game-shell" aria-label="HEHKU game area"></div>
 
       <section id="welcome" class="overlay overlay--welcome active" aria-labelledby="game-title">
         <div class="welcome__halo" aria-hidden="true"></div>
         <div class="welcome__content">
-          <p class="eyebrow" data-i18n="welcome-kicker">HILJAISUUDEN PUUTARHA</p>
+          <p class="eyebrow" data-i18n="welcome-kicker">THE GARDEN OF SILENCE</p>
           <h1 id="game-title">HEH<span>KU</span></h1>
           <p class="welcome__lead" data-i18n="welcome-lead">
-            Kerää levottomat valonsäikeet hengityksesi rytmiin ja päästä ne
-            takaisin maailmaan kukkina. Täällä ei ole kiirettä eikä väärää tapaa pelata.
+            Gather restless threads of light to the rhythm of your breath and release them
+            back into the world as flowers. There is no hurry here, and no wrong way to play.
           </p>
 
           <div class="welcome__actions">
             <button id="begin-button" class="button button--primary">
-              <span data-i18n="begin-label">Aloita matka</span>
+              <span data-i18n="begin-label">Begin the journey</span>
               <span class="button__arrow" aria-hidden="true">→</span>
             </button>
             <button id="continue-button" class="button button--quiet" hidden>
-              <span data-i18n="continue-fallback">Jatka puutarhaa</span>
+              <span data-i18n="continue-fallback">Continue the garden</span>
             </button>
             <button id="free-button" class="button button--quiet">
-              <span data-i18n="free-label">Vapaa hetki</span>
+              <span data-i18n="free-label">Free moment</span>
             </button>
           </div>
 
           <div class="welcome__lang">
-            <div id="language-switcher" class="language-switcher" role="group" aria-label="Kieli">
-              <button type="button" class="lang-button" data-lang="fi" aria-pressed="true">FI</button>
+            <div id="language-switcher" class="language-switcher" role="group" aria-label="Language">
+              <button type="button" class="lang-button" data-lang="en" aria-pressed="true">EN</button>
               <span aria-hidden="true">·</span>
-              <button type="button" class="lang-button" data-lang="en" aria-pressed="false">EN</button>
+              <button type="button" class="lang-button" data-lang="fi" aria-pressed="false">FI</button>
             </div>
           </div>
 
-          <div class="ritual" data-i18n="ritual" aria-label="Peliohje">
+          <div class="ritual" data-i18n="ritual" aria-label="How to play">
             <div class="ritual__step">
               <span class="ritual__number">01</span>
-              <p data-i18n="step-1"><strong>Liiku</strong><br />hiirellä tai nuolinäppäimillä</p>
+              <p data-i18n="step-1"><strong>Move</strong><br />with mouse or arrow keys</p>
             </div>
             <div class="ritual__line" aria-hidden="true"></div>
             <div class="ritual__step">
               <span class="ritual__number">02</span>
-              <p data-i18n="step-2"><strong>Vedä henkeä</strong><br />pitämällä painike pohjassa</p>
+              <p data-i18n="step-2"><strong>Breathe in</strong><br />by holding the button down</p>
             </div>
             <div class="ritual__line" aria-hidden="true"></div>
             <div class="ritual__step">
               <span class="ritual__number">03</span>
-              <p data-i18n="step-3"><strong>Vapauta</strong><br />ja katso puutarhan heräävän</p>
+              <p data-i18n="step-3"><strong>Release</strong><br />and watch the garden wake</p>
             </div>
           </div>
 
           <div class="welcome__footer">
-            <span data-i18n="footer-1">Ei aikarajaa</span><i></i><span data-i18n="footer-2">Ei epäonnistumista</span><i></i><span data-i18n="footer-3">6 maailmaa</span>
+            <span data-i18n="footer-1">No time limit</span><i></i><span data-i18n="footer-2">No failure</span><i></i><span data-i18n="footer-3">6 worlds</span>
           </div>
         </div>
       </section>
 
       <div id="hud" class="hud" hidden>
         <div class="hud__level">
-          <span id="level-number" class="eyebrow">PUUTARHA 01 / 06</span>
-          <strong id="level-name">Aamukaste</strong>
+          <span id="level-number" class="eyebrow">GARDEN 01 / 06</span>
+          <strong id="level-name">Morning Dew</strong>
         </div>
-        <div class="hud__progress" aria-label="Tason edistyminen">
+        <div class="hud__progress" aria-label="Level progress">
           <div class="hud__progress-track"><span id="progress-fill"></span></div>
-          <span id="progress-label">0 / 5 kukkaa</span>
+          <span id="progress-label">0 / 12 flowers</span>
         </div>
         <div class="hud__actions">
-          <button id="sound-button" class="icon-button" aria-label="Mykistä äänet" title="Äänet">
+          <button id="sound-button" class="icon-button" aria-label="Mute sounds" title="Sound">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" />
               <path class="icon-on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" />
               <path class="icon-off" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
             </svg>
           </button>
-          <button id="pause-button" class="icon-button" aria-label="Keskeytä peli" title="Tauko">
+          <button id="pause-button" class="icon-button" aria-label="Pause the game" title="Pause">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
           </button>
         </div>
@@ -110,12 +110,12 @@
 
       <button id="ability-chip" type="button" class="ability-chip" hidden>
         <span id="ability-icon" aria-hidden="true">✦</span>
-        <span id="ability-text">Tyyneyspulssi valmis · E</span>
+        <span id="ability-text">Calm pulse ready · E</span>
       </button>
 
-      <button id="breath-button" class="breath-button" hidden aria-label="Pidä pohjassa vetääksesi henkeä">
+      <button id="breath-button" class="breath-button" hidden aria-label="Hold down to breathe in">
         <span class="breath-button__rings" aria-hidden="true"></span>
-        <span id="breath-label">PIDÄ · SISÄÄN</span>
+        <span id="breath-label">HOLD · IN</span>
       </button>
 
       <div id="status-live" class="sr-only" aria-live="polite"></div>
@@ -129,14 +129,14 @@
       >
         <div class="dialog dialog--complete">
           <div id="complete-flower" class="dialog__flower" aria-hidden="true"></div>
-          <p id="complete-kicker" class="eyebrow">PUUTARHA ON HEREILLÄ</p>
-          <h2 id="complete-title">Aamukaste hengittää</h2>
-          <p id="complete-text">Jokainen hellitetty ajatus jätti jälkeensä hieman enemmän valoa.</p>
+          <p id="complete-kicker" class="eyebrow">THE GARDEN HAS AWAKENED</p>
+          <h2 id="complete-title">Morning Dew breathes</h2>
+          <p id="complete-text">Every thought you let go left a little more light behind.</p>
           <button id="next-button" class="button button--primary">
-            <span data-i18n="next-label">Seuraava puutarha</span><span class="button__arrow" aria-hidden="true">→</span>
+            <span data-i18n="next-label">Next garden</span><span class="button__arrow" aria-hidden="true">→</span>
           </button>
           <button id="replay-button" class="button button--quiet">
-            <span data-i18n="replay-label">Viivy vielä täällä</span>
+            <span data-i18n="replay-label">Linger here a while</span>
           </button>
         </div>
       </section>
@@ -150,14 +150,14 @@
       >
         <div class="dialog dialog--journey">
           <div id="journey-flowers" class="bouquet" aria-hidden="true"></div>
-          <p class="eyebrow" data-i18n="journey-kicker">KAIKKI KUUSI PUUTARHAA</p>
-          <h2 id="journey-title" data-i18n="journey-title">Valo kulkee nyt kanssasi</h2>
+          <p class="eyebrow" data-i18n="journey-kicker">ALL SIX GARDENS</p>
+          <h2 id="journey-title" data-i18n="journey-title">The light travels with you now</h2>
           <p data-i18n="journey-text">
-            Hiljaisuus ei ollut päämäärä, vaan tila jonka osaat löytää uudelleen.
-            Puutarhat jäävät avoimiksi aina kun haluat palata.
+            Silence was never the destination, but a place you now know how to find again.
+            The gardens stay open whenever you wish to return.
           </p>
           <button id="garden-button" class="button button--primary">
-            <span data-i18n="garden-label">Palaa puutarhakartalle</span>
+            <span data-i18n="garden-label">Return to the garden map</span>
           </button>
         </div>
       </section>
@@ -170,25 +170,25 @@
         aria-labelledby="pause-title"
       >
         <div class="dialog dialog--pause">
-          <p class="eyebrow" data-i18n="pause-kicker">OMA HETKI</p>
-          <h2 id="pause-title" data-i18n="pause-title">Puutarha odottaa</h2>
-          <p data-i18n="pause-text">Pysähdy tähän niin pitkäksi aikaa kuin tarvitset.</p>
+          <p class="eyebrow" data-i18n="pause-kicker">A MOMENT OF YOUR OWN</p>
+          <h2 id="pause-title" data-i18n="pause-title">The garden waits</h2>
+          <p data-i18n="pause-text">Rest here for as long as you need.</p>
           <button id="resume-button" class="button button--primary">
-            <span data-i18n="resume-label">Jatka</span>
+            <span data-i18n="resume-label">Continue</span>
           </button>
           <div class="pause-options">
             <button id="motion-button" class="toggle-button" aria-pressed="false">
-              <span data-i18n="motion-label">Rauhallisempi liike</span><i aria-hidden="true"></i>
+              <span data-i18n="motion-label">Calmer motion</span><i aria-hidden="true"></i>
             </button>
             <button id="pause-sound-button" class="toggle-button" aria-pressed="false">
-              <span data-i18n="pause-sound-label">Äänet</span><i aria-hidden="true"></i>
+              <span data-i18n="pause-sound-label">Sound</span><i aria-hidden="true"></i>
             </button>
           </div>
           <button id="restart-button" class="button button--quiet">
-            <span data-i18n="restart-label">Aloita puutarha alusta</span>
+            <span data-i18n="restart-label">Restart the garden</span>
           </button>
-          <button id="menu-button" class="text-button" data-i18n="menu-label">Palaa alkuun</button>
-          <p class="safety-note" data-i18n="safety-note">Ei välkettä, ei aikapainetta. Edistyminen tallentuu vain tälle laitteelle.</p>
+          <button id="menu-button" class="text-button" data-i18n="menu-label">Back to the beginning</button>
+          <p class="safety-note" data-i18n="safety-note">No flashing, no time pressure. Progress is saved only on this device.</p>
         </div>
       </section>
 
@@ -200,21 +200,21 @@
         aria-labelledby="map-title"
       >
         <div class="dialog dialog--map">
-          <p class="eyebrow" data-i18n="map-kicker">HILJAISUUDEN PUUTARHA</p>
-          <h2 id="map-title" data-i18n="map-title">Valitse paikka, johon palaat</h2>
+          <p class="eyebrow" data-i18n="map-kicker">THE GARDEN OF SILENCE</p>
+          <h2 id="map-title" data-i18n="map-title">Choose where to return</h2>
           <button id="free-toggle" class="toggle-button map-mode" aria-pressed="false">
-            <span id="free-toggle-text">Matka</span><i aria-hidden="true"></i>
+            <span id="free-toggle-text">Journey</span><i aria-hidden="true"></i>
           </button>
           <div id="level-grid" class="level-grid"></div>
           <button id="map-close-button" class="button button--quiet">
-            <span data-i18n="map-close-label">Sulje kartta</span>
+            <span data-i18n="map-close-label">Close the map</span>
           </button>
         </div>
       </section>
 
       <div id="orientation-note" role="status">
         <span aria-hidden="true">↻</span>
-        <span data-i18n="orientation-note-text">Käännä laite vaakasuoraan, jotta puutarhalla on tilaa hengittää.</span>
+        <span data-i18n="orientation-note-text">Turn your device sideways so the garden has room to breathe.</span>
       </div>
     </main>
     <script type="module" src="/src/main.ts"></script>

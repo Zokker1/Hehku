@@ -1,49 +1,49 @@
-# HEHKU — Hiljaisuuden puutarha
+# HEHKU — Garden of Silence
 
-Rauhallinen selainpeli: kerää levottomat valonsäikeet pitämällä hengityspainiketta pohjassa ja vapauta ne kukiksi. Ei aikapainetta, ei epäonnistumista, ei väärää tapaa pelata.
+A calm browser game: gather restless threads of light by holding the breath button and release them as flowers. No time pressure, no failure, and no wrong way to play.
 
-![HEHKUn aloitusnäyttö](docs/kuvat/aloitus.jpg)
+![HEHKU welcome screen](docs/images/welcome.jpg)
 
-## ✨ Ominaisuudet
+## ✨ Features
 
-- **6 etenevää puutarhaa** — Aamukasteesta Sisäiseen aurinkoon, jokaisella oma maisema, kukkalaji ja mekaniikka
-- **Kaksikielinen käyttöliittymä (FI / EN)** — kielivalitsin aloitusnäytössä, valinta tallentuu
-- **Kolme vaihetta joka puutarhassa** — valot saapuvat vähitellen, ja puutarha herää hämärästä kukka kukalta
-- **Vapaa hetki** — ei tavoitetta: seuraa hengitysrengasta (4 s sisään, 6 s ulos) ja kasvata oma puutarha, joka tallentuu
-- **Hengitysmekaniikka** — pidä pohjassa (sisäänhengitys kerää valosäikeitä), vapauta (istuttaa kukat). Pitkä hengitys kantaa kauemmas ja rauhoittaa lähellä olevat säikeet
-- **Oma äänimaisema jokaisella puutarhalla** — linnut, kuplat, tippuva vesi, tuuli, sirkat ja hiillos
-- **Erilaiset valosäikeet** — ujot vetäytyvät, jos niitä kiirehtii, kiertävät kulkevat kaarissa ja kaikuvat kutsuvat muut luokseen
-- **Tyyneyspulssi** (puutarhat 3+) — rauhoita läheiset säikeet `E`-näppäimellä tai pulssipainikkeella
-- **Koko näyttö** — `F` pelin aikana
-- **Kaikki proseduraalista** — maisemat, kukat, valosäikeet ja Web Audio -äänimaisema generoidaan koodissa, ei ulkoisia assetteja
-- **Saavutettavuusominaisuudet** — näppäimistöohjaus, ARIA-tiedotteet, dialogien sisälle rajattu fokus ja rauhallisemman liikkeen asetus, joka pysäyttää koristeanimaatiot ja poistaa hiukkas- ja rengastehosteet. Pelin liikkuminen säilyy käytössä. Kattavaa saavutettavuusauditointia ei ole tehty.
-- **Paikallinen tallennus** — avatut ja omat puutarhat, kieli, äänet ja liikeasetukset vain `localStorage`:ssa; tallennuksen ollessa estetty peli toimii ja asetukset säilyvät nykyisen istunnon ajan
+- **6 progressive gardens** — from Morning Dew to Inner Sun, each with its own landscape, flower species, and mechanics
+- **Bilingual UI (EN / FI)** — defaults to English, with a language switcher on the welcome screen (preference saved locally)
+- **Three phases in every garden** — lights arrive gradually as the garden awakens from dusk, flower by flower
+- **Free moment** — no goal: follow the breathing ring (4 s in, 6 s out) and grow your own garden, saved automatically
+- **Breathing mechanic** — hold to inhale and draw threads of light closer, release to plant flowers. A deeper breath reaches further and calms nearby threads
+- **Unique soundscape for every garden** — birds, bubbles, dripping water, wind, crickets, and crackling embers
+- **Distinct light threads** — shy threads retreat if rushed, orbiting threads move in arcs, and echo threads call others to them
+- **Calm pulse** (gardens 3+) — soothe nearby threads with the `E` key or the pulse button
+- **Fullscreen** — press `F` while playing
+- **100% procedural** — landscapes, flowers, light threads, and Web Audio soundscapes are all generated in code with zero external assets
+- **Accessibility features** — keyboard controls, ARIA live announcements, focus-trapped dialogs, and a calmer motion setting that stops decorative animations and removes particle and ring effects while keeping gameplay movement intact (no full accessibility audit has been performed)
+- **Local storage** — unlocked and custom gardens, language, audio, and motion preferences are stored only in `localStorage`; if storage is blocked, the game still runs and keeps settings for the current session
 
-## 🌸 Puutarhat
+## 🌸 Gardens
 
-| ![Aamukaste](docs/kuvat/aamukaste.jpg)<br>**Aamukaste** | ![Syvä vesi](docs/kuvat/syva-vesi.jpg)<br>**Syvä vesi** |
+| ![Morning Dew](docs/images/morning-dew.jpg)<br>**Morning Dew** | ![Deep Water](docs/images/deep-water.jpg)<br>**Deep Water** |
 | :---: | :---: |
-| ![Sammalholvi](docs/kuvat/sammalholvi.jpg)<br>**Sammalholvi** | ![Revontuliverho](docs/kuvat/revontuliverho.jpg)<br>**Revontuliverho** |
-| ![Tähtiniitty](docs/kuvat/tahtiniitty.jpg)<br>**Tähtiniitty** | ![Sisäinen aurinko](docs/kuvat/sisainen-aurinko.jpg)<br>**Sisäinen aurinko** |
+| ![Moss Vault](docs/images/moss-vault.jpg)<br>**Moss Vault** | ![Aurora Veil](docs/images/aurora-veil.jpg)<br>**Aurora Veil** |
+| ![Star Meadow](docs/images/star-meadow.jpg)<br>**Star Meadow** | ![Inner Sun](docs/images/inner-sun.jpg)<br>**Inner Sun** |
 
-## 🚀 Käynnistys
+## 🚀 Getting Started
 
-Vaatii **Node.js 20.19+ tai 22.12+** -version (suosituksena tuettu LTS-versio).
+Requires **Node.js 20.19+ or 22.12+** (a supported LTS release is recommended).
 
-Windowsissa kaksoisklikkaa **`start-dev.bat`** — se asentaa riippuvuudet tarvittaessa, käynnistää dev-serverin ja avaa pelin selaimessa. Komentoriviä ei tarvita.
+On Windows, double-click **`start-dev.bat`** — it installs dependencies if needed, starts the dev server, and opens the game in your browser. No command line required.
 
-Tai manuaalisesti:
+Or run manually:
 
 ```bash
 npm ci
 npm run dev      # → http://localhost:5173
 ```
 
-Muut komennot:
+Other commands:
 
 ```bash
-npm run build    # tyyppitarkistus + tuotantobuild → dist/
-npm run preview  # tarjoile tuotantobuild paikallisesti
+npm run build    # type-check + production build → dist/
+npm run preview  # serve the production build locally
 ```
 
-Tai kaksoisklikkaa **`start-preview.bat`** tuotantoversion rakentamiseen ja esikatseluun.
+Or double-click **`start-preview.bat`** to build and preview the production bundle.

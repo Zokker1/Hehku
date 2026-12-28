@@ -1,13 +1,13 @@
 @echo off
 REM HEHKU - Garden of Silence :: production build + preview launcher
-REM Kaksoisklikkaa -> rakentaa tuotantoversion (dist) ja tarjoilee sen paikallisesti.
+REM Double-click -> builds the production bundle (dist) and serves it locally.
 setlocal
 cd /d "%~dp0"
 title HEHKU - preview (production build)
 
 where node >nul 2>nul
 if errorlevel 1 (
-  echo [HEHKU] Node.js ei loytynyt. Asenna Node 20.19+ tai 22.12+ LTS: https://nodejs.org/
+  echo [HEHKU] Node.js not found. Install Node 20.19+ or 22.12+ LTS: https://nodejs.org/
   pause
   exit /b 1
 )
@@ -19,24 +19,23 @@ if errorlevel 1 (
 )
 
 if not exist "node_modules" (
-  echo [HEHKU] Asennetaan riippuvuudet ensimmaista kertaa, odota hetki...
+  echo [HEHKU] Installing dependencies for the first time, please wait...
   call npm ci
   if errorlevel 1 (
-    echo [HEHKU] npm install epaonnistui. Tarkista nettiyhteys ja yrita uudelleen.
+    echo [HEHKU] npm ci failed. Check your internet connection and try again.
     pause
     exit /b 1
   )
 )
 
-echo [HEHKU] Rakennetaan tuotantoversio...
 echo [HEHKU] Building production bundle...
 call npm run build
 if errorlevel 1 (
-  echo [HEHKU] Build epaonnistui, katso virheet ylaltaa.
+  echo [HEHKU] Build failed. Check the errors above.
   pause
   exit /b 1
 )
 
-echo [HEHKU] Avataan esikatselu osoitteessa http://localhost:4173 ...
+echo [HEHKU] Opening preview at http://localhost:4173 ...
 call npm run preview -- --open --port 4173 --strictPort
 pause

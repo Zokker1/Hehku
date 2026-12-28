@@ -318,7 +318,7 @@ const TEXTS: Record<Lang, LevelText[]> = {
 };
 
 export function getLevels(lang: Lang): LevelConfig[] {
-  const texts = TEXTS[lang] ?? TEXTS.fi;
+  const texts = TEXTS[lang] ?? TEXTS.en;
   return BASES.map((base, index) => ({
     ...base,
     ...texts[index],

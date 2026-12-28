@@ -73,14 +73,14 @@ export const DEEP_BREATH_SECONDS = 3.2;
 export class CalmModel {
   state: CalmState;
   config: LevelConfig;
-  lang: Lang = "fi";
+  lang: Lang = "en";
   private events: CalmEvent[] = [];
   private lastInhaling = false;
   private random = mulberry32(1);
   private nextId = 0;
   private spawnTimer = 0;
 
-  constructor(lang: Lang = "fi") {
+  constructor(lang: Lang = "en") {
     this.lang = lang;
     this.config = getLevels(lang)[0];
     this.state = this.createState(0);
@@ -93,8 +93,8 @@ export class CalmModel {
     this.events = [];
     this.lastInhaling = false;
     this.state = this.createState(levelIndex);
-    // Kielenvaihto kesken pelin palauttaa tason alkuun rauhallisesti;
-    // kuuntelija lataa sen uudelleen sceneen (ks. main.ts).
+    // Switching languages resets the level state cleanly;
+    // the scene reloads it when needed (see main.ts).
   }
 
   private createState(levelIndex: number, free = false, garden: Point[] = []): CalmState {
